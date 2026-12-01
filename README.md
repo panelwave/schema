@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.15.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.16.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.15.0
+### Current Version: 1.16.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.15.0",
+    "version": "1.16.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -356,7 +356,7 @@ Since 1.10.0 a panel can carry **content widgets** next to its artwork: reader-f
 | `download` | A file card: type icon, name, size | `assetId` → catalog item of category `file`; `fileName` (LocalizedString, default = the variant's `fileName`), `description`, `showIcon`, `showSize` |
 | `audioPlayer` | Play/pause, waveform, position, click/drag to seek | `assetId` → `audio` item (its `waveform` and `durationMs`); `showWaveform`, `showTime`, `duckMusic`, `startAtMs`, `keepPlaying` (keep playing when the reader moves on; default: stops on leaving the panel). Never autoplays — panel background audio stays `kind: "audio"` |
 | `videoPlayer` | Poster or button that opens the video in a modal with play/pause, position and seeking | `assetId` → `video` item (its `poster`); `trigger` (`poster` \| `button`), `autoplayInModal`, `showDuration` |
-| `scrollText` | Longer text scrolling inside its box | `text` (LocalizedString), `format` (`plain` \| `markdown` — a safe subset, no raw HTML), `styleRef` / `style` |
+| `scrollText` | Longer text scrolling inside its box, or a page of text (`layout: "reading"`, 1.16) | `text` (LocalizedString), `format` (`plain` \| `markdown` — a safe subset, no raw HTML; `---` = column break / divider), `layout` (`box` \| `reading`), `styleRef` / `style` |
 | `iframe` | An embedded external page | `src` (**https only**), `title` (required), `allow` (fullscreen, autoplay, encrypted-media, picture-in-picture, clipboard-write), `sandbox` (`default` \| `strict` \| `none`), `lazy`, `showOpenLink` |
 
 ```json
@@ -579,7 +579,33 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.15.0 (Current)
+### 1.16.0 (Current)
+
+Additive, backward-compatible with 1.15.0 — existing manifests remain valid unchanged.
+
+- **`ScrollTextLayer.layout`** — `box` (default, unchanged: the text scrolls inside the widget box at the widget text size) or `reading`: a page of text. Book-size type that follows the page format, at most ~70 characters per line, two columns when the box is landscape and two columns fit, otherwise one centred column (full width on phones). Text that does not fit scrolls on screen and shrinks to fit in print.
+- **Thematic break in the Markdown subset** — a line with only `---`. In the reading layout's two columns the next column starts there; otherwise it is a short divider.
+- **Print** (`print: "card"`): a `scrollText` prints its text laid out in its box (any layout), shrunk to fit; only what still does not fit continues online.
+
+```json
+{
+  "kind": "scrollText",
+  "id": "ly-prose",
+  "x": 54.6, "y": 30.7, "width": 1711.2, "height": 962.6,
+  "format": "markdown",
+  "layout": "reading",
+  "styleRef": "prose",
+  "text": { "en-US": "## The Wooden Horse
+
+For ten years …
+
+---
+
+In the morning the camp was gone. …" }
+}
+```
+
+### 1.15.0
 
 Additive, backward-compatible with 1.14.0 — existing manifests remain valid unchanged.
 
@@ -881,4 +907,4 @@ This schema does not dictate licensing for:
 ---
 
 **PanelWave Schema** - Open format for dynamic graphic novels  
-Version 1.15.0 | [panelwave.org](https://panelwave.org) | Made for creators
+Version 1.16.0 | [panelwave.org](https://panelwave.org) | Made for creators

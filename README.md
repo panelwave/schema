@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.17.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.18.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.17.0
+### Current Version: 1.18.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.17.0",
+    "version": "1.18.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -373,6 +373,56 @@ Since 1.10.0 a panel can carry **content widgets** next to its artwork: reader-f
 
 The work-wide look lives in `ui.theme`: `mode` (`light` | `dark` | `auto`), `colors` (surface, onSurface, surfaceMuted, onSurfaceMuted, accent, onAccent, border, focus, track, progress, waveform, waveformProgress, link, backdrop), `fonts.ui` / `fonts.body` (`family` + `fallback`), `shape` (`radius`, `borderWidth`, `shadow`) and `density`. Missing colours derive from `ui.branding`, then from the player's defaults for `mode`. A complete example is sample 16 (`content_widgets`).
 
+#### Sound Effects
+
+Since 1.18.0 a panel can carry **sound effects**: a word as display lettering — BOOM, KRAK, ドドド — with an optional sound. A sound effect is a layer of `kind: "sfx"`, so it sits among the artwork layers (behind a figure, in front of everything), can be animated by keyframes and hidden by `visibleIf`.
+
+```json
+{
+  "kind": "sfx",
+  "id": "sfx-door",
+  "z": 3,
+  "text": { "en-US": "SLAM!", "de-DE": "RUMMS!" },
+  "styleRef": "impact",
+  "style": { "fill": "#E8392B" },
+  "x": 980, "y": 90, "width": 700, "height": 260, "rotation": -12,
+  "showAtMs": 400,
+  "assetId": "aud-door-slam", "gain": 0.9, "soundOffsetMs": -60
+}
+```
+
+- **The box is the size.** The lettering is fitted to the layer box (`x`, `y`, `width`, `height` in the layer reference space, `rotation` about its centre); there is no font size. `fit: "contain"` (default) scales it evenly and centres it, `"stretch"` fills the box in both directions. A longer word in another language is fitted to the same box. Consumers never clip the lettering to the box.
+- **Text** is a `LocalizedString`. A language without an entry shows the work's default language — a sound effect is not a missing translation. Line breaks are explicit (`\n`).
+- **Sound** is optional: `assetId` names an audio item of the catalog, played once on the sound-effects bus at `showAtMs + soundOffsetMs` (never before 0; a negative offset lets the sound lead). `showAtMs` follows the rules of `SpeechBubble.showAtMs`. A layer hidden by `visibleIf` plays nothing. Sounds without lettering stay in `Panel.audio`.
+- **Readers' toggles:** the speech toggle does not hide sound effects; the sound-effects toggle silences the sound and leaves the lettering. Print and other static output show every sound effect at once, without entrance and without sound.
+
+**The SFX style sheet** keeps a work's sound effects consistent. `settings.typography.sfx_style` is the base style all of them share; `settings.typography.sfxStyles` holds named styles, each a diff over the base. A name says what kind of sound it is — the built-in names are `impact`, `sharp`, `whoosh`, `rumble`, `soft`, `voice`, `electric`, `eerie`; a work may add its own. Cascade: format default → `sfx_style` → `sfxStyles[styleRef]` → the layer's `style`.
+
+```json
+"typography": {
+  "sfx_style": { "fontFamily": "'Bangers', 'Comic Neue', sans-serif", "strokeColor": "#111111", "strokeWidth": 0.07 },
+  "sfxStyles": {
+    "impact": { "fill": "#FFD400", "fill2": "#FF7A00", "outerStrokeColor": "#FFFFFF", "outerStrokeWidth": 0.05, "shadowStyle": "block", "shadowColor": "#111111" },
+    "whoosh": { "fill": "#FFFFFF", "slant": 14, "grow": 0.35 }
+  }
+}
+```
+
+All lengths of a style (`SfxStyle`) are in **em** — 1 = the letter size the box fit produces:
+
+| Group | Fields |
+|---|---|
+| Face | `fontFamily` (default `'Bangers', 'Comic Neue', sans-serif`), `uppercase` (default `true`), `letterSpacing`, `lineHeight`, `writingMode` (`horizontal` \| `vertical`) |
+| Fill | `fill` (default `#FFD400`), `fill2` (second colour → one gradient across the word), `fillAngle` (90 = top to bottom) |
+| Outline | `strokeColor` (default `#000000`), `strokeWidth` (default 0.08) — drawn behind the fill; `outerStrokeColor`, `outerStrokeWidth` (a second outline around the first); `lineJoin` |
+| Shadow | `shadowColor` (absent = none), `shadowX`, `shadowY`, `shadowBlur`, `shadowStyle` (`drop` \| `block` — the solid 3-D block) |
+| Shape | `arc` (bend), `wave`, `grow` (letters grow or shrink along the word), `slant` (shear), `jitter` (letters turned and shifted, seeded by the layer id) |
+| Entrance | `enter` (`none` \| `pop` \| `slam` \| `shake` \| `fade` \| `wipe`), `enterMs` |
+
+Letters are laid out one by one, which is what makes `arc`, `wave`, `grow` and `jitter` possible. Scripts whose letters join or reorder (Arabic, Devanagari and others) are drawn as one run; those four fields are ignored for them.
+
+**Where a sound comes from:** any catalog item may carry `attribution` (`title`, `author`, `source`, `license`, `licenseUrl`, `changes`, `required`). When `required` is `true` (for example a CC BY sound), a consumer that plays or distributes the asset must make the credit reachable for its audience.
+
 #### Footnotes and Sources
 
 Since 1.17.0 a panel can carry **footnotes**: notes and source references that readers open with a click or tap on a small numbered mark. `Panel.footnotes` (at most 20) holds them in order; each has an `id` (unique in the panel) and one of three shapes:
@@ -622,7 +672,19 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.17.0 (Current)
+### 1.18.0 (Current)
+
+Additive, backward-compatible with 1.17.0 — existing manifests remain valid unchanged.
+
+- **Sound effects** — a new layer kind **`sfx`** (`$defs/SfxLayer`): a word as display lettering with an optional sound. Required `text` (LocalizedString); `styleRef`, `style`, `fit` (`contain` | `stretch`), `showAtMs`, `assetId`, `gain`, `soundOffsetMs`, `alt`. The lettering is fitted to the layer box — there is no font size. See [Sound Effects](#sound-effects).
+- **The SFX style sheet** — `settings.typography.sfx_style` (the work's base style) and `settings.typography.sfxStyles` (named styles), both of the new **`$defs/SfxStyle`** / `SfxStyleOverride` (face, fill and gradient, two outlines, shadow or 3-D block, bend, wave, growth, slant, jitter, entrance; lengths in em).
+- **`AssetCommon.attribution`** — where a file comes from and under which licence, with `required: true` for licences that demand a credit (CC BY).
+- **`meta.ai_disclosure.areas.sound`** — the craft area for sounds.
+- **`LayerCommon.rotation`** is now described: a static rotation in degrees about the centre of the layer's box, for every layer kind. The field has been in manifests since 1.0; players before the 1.18 release ignored it.
+
+Players before 1.18 skip `sfx` layers (the rule for unknown layer kinds) and so play none of their sounds; sounds in `Panel.audio` are untouched.
+
+### 1.17.0
 
 Additive, backward-compatible with 1.16.0 — existing manifests remain valid unchanged.
 
@@ -984,4 +1046,4 @@ This schema does not dictate licensing for:
 ---
 
 **PanelWave Schema** - Open format for dynamic graphic novels  
-Version 1.17.0 | [panelwave.org](https://panelwave.org) | Made for creators
+Version 1.18.0 | [panelwave.org](https://panelwave.org) | Made for creators

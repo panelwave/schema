@@ -640,6 +640,22 @@ Players before 1.17 ignore the new fields and show no footnotes.
 ]
 ```
 
+- **Balloon styles** — a second axis next to `balloonType`: the type says what kind of utterance a balloon is (and its shape), the style how that shape is inked. Every style works with every type. Three optional fields on `BalloonConfig` and `BalloonConfigOverride`, so they pass through the whole cascade (work `balloon_config` → character → preset → bubble):
+  - **`strokeStyle`** — `solid` (default), `dashed`, `dotted` (dots of the line width), `brush` (a line of varying width, like a broad nib), `rough` (hand-drawn, slightly uneven; the fill follows it), `none`. A `whisper` breaks the line of any style into dashes. Brush and rough lines are seeded by the bubble id, so every renderer draws the same line.
+  - **`fillFade`** (0–40 px, default 0) — a soft edge: the fill fades into the artwork across this band around the outline. Cut edges of Panel Top captions stay crisp.
+  - **`fillOpacity`** (0–1, default 1) — a see-through fill; line and lettering stay opaque.
+- **`strokeWidth: 0`** draws no line (allowed since 1.0; renderers drew 2 px before).
+- **Web fonts in the manifest** — a new catalog category **`font`** (`$defs/AssetCatalogItemFont`): a `family` name (letters, digits, space, `.`, `_`, `-`; no quotes or commas) and `variants[]` of **`$defs/FontVariant`** (`src`, `format` `woff2` | `woff`, `sizeBytes`, `sha256`); `assets.base.fontsBase` for relative `src`. A player registers each font under its family (normal weight, upright) before it draws text — unless the host page already declares that family — and may download the file only when text uses it. Every font field (`BalloonConfig.fontFamily`, `TextStyle.font`, `LayerCommon.fontFamily`, `ThemeFont.family`) names the font by family, always with a fallback (`"'Kalam', 'Comic Neue', sans-serif"`). Players before the 1.17 release skip the item and letter in the fallback.
+- Players before the 1.17 release ignore the style fields and draw a solid line: readable, only plainer.
+
+```json
+{ "id": "mo", "name": { "en-US": "Mo" }, "balloonConfig": { "strokeStyle": "brush", "strokeWidth": 2.5 } }
+
+{ "id": "b7", "characterId": "mo", "text": { "en-US": "Not again." },
+  "shape": { "x": 0.1, "y": 0.1, "w": 0.3, "h": 0.2 },
+  "balloonConfig": { "balloonType": "thought", "strokeStyle": "none", "fillFade": 12 } }
+```
+
 ### 1.16.0
 
 Additive, backward-compatible with 1.15.0 — existing manifests remain valid unchanged.

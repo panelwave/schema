@@ -588,7 +588,8 @@ Additive, backward-compatible with 1.16.0 — existing manifests remain valid un
   - **`fillFade`** (0–40 px, default 0) — a soft edge: the fill fades into the artwork across this band around the outline. Cut edges of Panel Top captions stay crisp.
   - **`fillOpacity`** (0–1, default 1) — a see-through fill; line and lettering stay opaque.
 - **`strokeWidth: 0`** draws no line (allowed since 1.0; renderers drew 2 px before).
-- Players before the 1.17 release ignore the fields and draw a solid line: readable, only plainer.
+- **Web fonts in the manifest** — a new catalog category **`font`** (`$defs/AssetCatalogItemFont`): a `family` name (letters, digits, space, `.`, `_`, `-`; no quotes or commas) and `variants[]` of **`$defs/FontVariant`** (`src`, `format` `woff2` | `woff`, `sizeBytes`, `sha256`); `assets.base.fontsBase` for relative `src`. A player registers each font under its family (normal weight, upright) before it draws text — unless the host page already declares that family — and may download the file only when text uses it. Every font field (`BalloonConfig.fontFamily`, `TextStyle.font`, `LayerCommon.fontFamily`, `ThemeFont.family`) names the font by family, always with a fallback (`"'Kalam', 'Comic Neue', sans-serif"`). Players before the 1.17 release skip the item and letter in the fallback.
+- Players before the 1.17 release ignore the style fields and draw a solid line: readable, only plainer.
 
 ```json
 { "id": "mo", "name": { "en-US": "Mo" }, "balloonConfig": { "strokeStyle": "brush", "strokeWidth": 2.5 } }

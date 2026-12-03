@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.16.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.17.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.16.0
+### Current Version: 1.17.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.16.0",
+    "version": "1.17.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -128,6 +128,7 @@ panelwave validate ./my-comic/panelwave.json --schema 1.0.0
 | `tracking` | Object |  | Analytics and event tracking configuration |
 | `ui` | Object |  | Branding and UI customization |
 | `distribution` | Object |  | Where the work lives and how channels may present it: canonical address, the author's terms, checkout, editions (since 1.15) |
+| `sources` | Array |  | The work's source list, cited from panel footnotes (since 1.17) |
 
 ### Key Definitions
 
@@ -372,6 +373,48 @@ Since 1.10.0 a panel can carry **content widgets** next to its artwork: reader-f
 
 The work-wide look lives in `ui.theme`: `mode` (`light` | `dark` | `auto`), `colors` (surface, onSurface, surfaceMuted, onSurfaceMuted, accent, onAccent, border, focus, track, progress, waveform, waveformProgress, link, backdrop), `fonts.ui` / `fonts.body` (`family` + `fallback`), `shape` (`radius`, `borderWidth`, `shadow`) and `density`. Missing colours derive from `ui.branding`, then from the player's defaults for `mode`. A complete example is sample 16 (`content_widgets`).
 
+#### Footnotes and Sources
+
+Since 1.17.0 a panel can carry **footnotes**: notes and source references that readers open with a click or tap on a small numbered mark. `Panel.footnotes` (at most 20) holds them in order; each has an `id` (unique in the panel) and one of three shapes:
+
+| Shape | Fields | Readers see |
+|---|---|---|
+| Note | `text`, optional `url` | The text and the link |
+| Free-text source | `kind: "source"`, `text`, optional `url` | The text (it is the citation) and the link |
+| Listed source | `sourceId`, optional `locator`, `text`, `url` | The cited source's `citation` followed by the `locator` ("p. 45"), then `text` as a remark; the footnote's `url`, else the source's |
+
+`text`, `locator` and `Source.citation` are LocalizedStrings; `text` and `citation` use the Markdown subset of scroll text (bold, italic, lists, `http(s)` / `mailto` links, no raw HTML). Links (`url`) are `http` or `https` only.
+
+**Where the mark sits:** on the speech bubble `bubbleId` while that bubble is shown (it follows the bubble's position, growth per language and `showAtMs`); else at `anchor` (`[x, y]`, 0–1 in the panel box, like hotspot shapes); else in the panel's bottom-right corner (bottom-left in right-to-left works).
+
+**Numbers** are derived, never stored, and run through the chapter starting at 1, in the reading order of the page format being shown or printed: the chapter's pages of that format in order, on each page the panels in `readingOrder`, then the panels on no page of that format in `chapter.panels` order. A panel counts once; its footnotes count in array order. Language, reading path and variants never change a number. Two formats that order panels differently can number the same footnote differently. A panel whose content was withheld (paywall, `x-locked`) may carry `x-footnote-count` instead of its footnotes, so the numbers after it stay put.
+
+**The source list** — top-level `sources` — holds each source once: `id`, `citation` (per language), optional `name` (a short form such as "Author 2024", used in pickers and in printed notes, which then print the full citation once in the source list) and optional `url`, in bibliography order.
+
+Variants do not replace footnotes (`PanelPartial` has no `footnotes`). `settings.ui.footnotesDefault` (default `true`) is the initial state of the reader's footnote toggle, which hides or shows the marks; `ui.controls.showFootnotesToggle` hides the control. Opening a footnote reports `footnoteOpen` when tracking allows it.
+
+```json
+"sources": [
+  { "id": "src-hopkins", "name": "Hopkins 2019",
+    "citation": { "en-US": "J. Hopkins: *The Night Shift*. Harbour Press, 2019." },
+    "url": "https://example.org/night-shift" }
+],
+"chapters": [{
+  "panels": {
+    "panel-01": {
+      "speechBubbles": [{ "id": "sb-1", "text": { "en-US": "Forty beds, one nurse." }, "shape": { "x": 0.1, "y": 0.08, "w": 0.4, "h": 0.16 } }],
+      "footnotes": [
+        { "id": "fn-1", "sourceId": "src-hopkins", "locator": { "en-US": "p. 45", "de-DE": "S. 45" }, "bubbleId": "sb-1" },
+        { "id": "fn-2", "anchor": [0.72, 0.31], "text": { "en-US": "The poster is the one from chapter 1.", "de-DE": "Das Plakat ist das aus Kapitel 1." } },
+        { "id": "fn-3", "kind": "source", "text": { "en-US": "Interview with a ward nurse, March 2025." } }
+      ]
+    }
+  }
+}]
+```
+
+A complete example is sample 21 (`panel_footnotes`).
+
 #### Panel Animations
 
 `Panel.animations` animates a panel while it is shown: a camera move between two viewport rects, layer keyframes, or both, on one timeline (`durationMs`, optional `loop`). Keyframes with the same `layerId` and `property` form a track; values are interpolated between neighbouring keyframes with the easing of the earlier one, and hold before the first and after the last keyframe.
@@ -568,7 +611,7 @@ Seven transition types with optional easing:
 
 ### Extension Fields
 
-Custom properties prefixed with `x-` are allowed on the manifest root, on panels and on extras blocks:
+Custom properties prefixed with `x-` are allowed on the manifest root, on panels, on extras blocks, and (since 1.17) on footnotes and sources:
 
 ```json
 {
@@ -579,7 +622,25 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.16.0 (Current)
+### 1.17.0 (Current)
+
+Additive, backward-compatible with 1.16.0 — existing manifests remain valid unchanged.
+
+- **`Panel.footnotes`** (new `$defs/PanelFootnote`, at most 20 per panel) — notes and source references readers open from a numbered mark: a note (`text`), a free-text source (`kind: "source"`, `text`) or a listed source (`sourceId` + optional `locator`, the place in the source). Optional `url` (http/https). The mark sits on the speech bubble `bubbleId`, else at `anchor`, else in the panel corner. Numbers are derived and run through the chapter in the reading order of the page format being shown or printed. Not part of `PanelPartial`: variants keep the panel's footnotes.
+- **Top-level `sources`** (new `$defs/Source`) — the work's source list: `id`, `citation` (LocalizedString), optional `name` (short form) and `url`.
+- **`settings.ui.footnotesDefault`** (default `true`) and **`ui.controls.showFootnotesToggle`** (default `true`) — the reader's toggle that hides or shows the marks.
+- **`tracking.eventWhitelist`** gains `footnoteOpen`.
+
+Players before 1.17 ignore the new fields and show no footnotes.
+
+```json
+"footnotes": [
+  { "id": "fn-1", "sourceId": "src-hopkins", "locator": { "en-US": "p. 45" }, "bubbleId": "sb-1" },
+  { "id": "fn-2", "anchor": [0.72, 0.31], "text": { "en-US": "The poster is the one from chapter 1." } }
+]
+```
+
+### 1.16.0
 
 Additive, backward-compatible with 1.15.0 — existing manifests remain valid unchanged.
 
@@ -907,4 +968,4 @@ This schema does not dictate licensing for:
 ---
 
 **PanelWave Schema** - Open format for dynamic graphic novels  
-Version 1.16.0 | [panelwave.org](https://panelwave.org) | Made for creators
+Version 1.17.0 | [panelwave.org](https://panelwave.org) | Made for creators

@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.16.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.17.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.16.0
+### Current Version: 1.17.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.16.0",
+    "version": "1.17.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -579,7 +579,26 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.16.0 (Current)
+### 1.17.0 (Current)
+
+Additive, backward-compatible with 1.16.0 — existing manifests remain valid unchanged.
+
+- **Balloon styles** — a second axis next to `balloonType`: the type says what kind of utterance a balloon is (and its shape), the style how that shape is inked. Every style works with every type. Three optional fields on `BalloonConfig` and `BalloonConfigOverride`, so they pass through the whole cascade (work `balloon_config` → character → preset → bubble):
+  - **`strokeStyle`** — `solid` (default), `dashed`, `dotted` (dots of the line width), `brush` (a line of varying width, like a broad nib), `rough` (hand-drawn, slightly uneven; the fill follows it), `none`. A `whisper` breaks the line of any style into dashes. Brush and rough lines are seeded by the bubble id, so every renderer draws the same line.
+  - **`fillFade`** (0–40 px, default 0) — a soft edge: the fill fades into the artwork across this band around the outline. Cut edges of Panel Top captions stay crisp.
+  - **`fillOpacity`** (0–1, default 1) — a see-through fill; line and lettering stay opaque.
+- **`strokeWidth: 0`** draws no line (allowed since 1.0; renderers drew 2 px before).
+- Players before the 1.17 release ignore the fields and draw a solid line: readable, only plainer.
+
+```json
+{ "id": "mo", "name": { "en-US": "Mo" }, "balloonConfig": { "strokeStyle": "brush", "strokeWidth": 2.5 } }
+
+{ "id": "b7", "characterId": "mo", "text": { "en-US": "Not again." },
+  "shape": { "x": 0.1, "y": 0.1, "w": 0.3, "h": 0.2 },
+  "balloonConfig": { "balloonType": "thought", "strokeStyle": "none", "fillFade": 12 } }
+```
+
+### 1.16.0
 
 Additive, backward-compatible with 1.15.0 — existing manifests remain valid unchanged.
 
@@ -907,4 +926,4 @@ This schema does not dictate licensing for:
 ---
 
 **PanelWave Schema** - Open format for dynamic graphic novels  
-Version 1.16.0 | [panelwave.org](https://panelwave.org) | Made for creators
+Version 1.17.0 | [panelwave.org](https://panelwave.org) | Made for creators

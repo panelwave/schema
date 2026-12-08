@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.18.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.19.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.18.0
+### Current Version: 1.19.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.18.0",
+    "version": "1.19.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -423,6 +423,14 @@ Letters are laid out one by one, which is what makes `arc`, `wave`, `grow` and `
 
 **Where a sound comes from:** any catalog item may carry `attribution` (`title`, `author`, `source`, `license`, `licenseUrl`, `changes`, `required`). When `required` is `true` (for example a CC BY sound), a consumer that plays or distributes the asset must make the credit reachable for its audience.
 
+**Whose voice it is:** since 1.19.0, `meta.voice_credits` lists the voices from a voice library that the work's audio uses, once per voice: `name` (required), `owner` (who shared it, as the library names them), `url` (the owner's public page), `library` (e.g. "ElevenLabs Voice Library") and `locales` (the languages whose audio uses it; absent = all). Players list them with the sound credits.
+
+```json
+"voice_credits": [
+  { "name": "Anna", "owner": "@example (YouTube)", "url": "https://www.youtube.com/@example", "library": "ElevenLabs Voice Library", "locales": ["de-DE"] }
+]
+```
+
 #### Footnotes and Sources
 
 Since 1.17.0 a panel can carry **footnotes**: notes and source references that readers open with a click or tap on a small numbered mark. `Panel.footnotes` (at most 20) holds them in order; each has an `id` (unique in the panel) and one of three shapes:
@@ -464,6 +472,29 @@ Variants do not replace footnotes (`PanelPartial` has no `footnotes`). `settings
 ```
 
 A complete example is sample 21 (`panel_footnotes`).
+
+#### Panel Descriptions
+
+Since 1.19.0 a panel's description can be heard. `Panel.accessibility.alt` (a LocalizedString, in the format since 1.0) says what a sighted reader sees first, in one to three sentences, without the balloon text — balloons are read on their own. Players use it as the panel's accessible name (`aria-label` / image `alt`), falling back to the alt text of the panel's main image.
+
+`accessibility.audioAssetId` names an audio catalog item of role `description` that reads `alt` aloud, usually with one source per locale. With the reader's **Describe panels** toggle on:
+
+- entering a panel plays its description first; the panel's clock — balloon `showAtMs`, voices, sound effects, the autoplay duration — starts when it ends;
+- other audio (music, ambience) keeps playing, lowered under the description;
+- leaving the panel stops it; in page and canvas views the current panel's description plays when the panel becomes current.
+
+The toggle is independent of Voices: descriptions can play with voices off. `settings.ui.descriptionsDefault` (default `false`) is its initial state, an audio-described edition sets it to `true`; `ui.controls.showDescriptionsToggle` (default `false`) shows it, and a manifest sets it when panels have spoken descriptions.
+
+```json
+"p-street": {
+  "accessibility": {
+    "alt": { "en-US": "A rainy street at night. Mo stands under a broken lamp, holding a letter." },
+    "audioAssetId": "voice-panel:p-street"
+  }
+}
+```
+
+A complete example is sample 24 (`panel_descriptions`).
 
 #### Panel Animations
 
@@ -672,7 +703,20 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.18.0 (Current)
+### 1.19.0 (Current)
+
+Additive, backward-compatible with 1.18.0 — existing manifests remain valid unchanged.
+
+- **Spoken panel descriptions** — **`AccessibilityHints.audioAssetId`**: the spoken version of `Panel.accessibility.alt`, an audio catalog item that reads the description aloud (usually one source per locale). See [Panel Descriptions](#panel-descriptions).
+- **Audio role `description`** in every audio role list: catalog audio items, `Panel.audio` and timeline tracks.
+- **`settings.ui.descriptionsDefault`** (default `false`) and **`ui.controls.showDescriptionsToggle`** (default `false`) — the reader's Describe-panels toggle, separate from Voices.
+- **`Panel.accessibility`** is now described: `alt` is the panel's accessible name, used as its `aria-label` / image `alt`, with the alt text of the panel's main image as fallback.
+- **`meta.voice_credits`** — voices from a voice library that the work's audio uses, each with its owner (`name`, `owner`, `url`, `library`, `locales`). Players list them with the sound credits.
+- **`tracking.eventWhitelist`** gains `descriptions_toggle`, and the two toggle events players already sent without a whitelist entry: `voices_toggle` (1.12) and `footnotes_toggle` (1.17).
+
+Players before 1.19 ignore the new fields; their readers get no spoken descriptions, and screen readers still read `alt` where the player used it.
+
+### 1.18.0
 
 Additive, backward-compatible with 1.17.0 — existing manifests remain valid unchanged.
 
@@ -1046,4 +1090,4 @@ This schema does not dictate licensing for:
 ---
 
 **PanelWave Schema** - Open format for dynamic graphic novels  
-Version 1.18.0 | [panelwave.org](https://panelwave.org) | Made for creators
+Version 1.19.0 | [panelwave.org](https://panelwave.org) | Made for creators

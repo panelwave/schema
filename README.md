@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.18.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.19.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.18.0
+### Current Version: 1.19.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.18.0",
+    "version": "1.19.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -465,6 +465,29 @@ Variants do not replace footnotes (`PanelPartial` has no `footnotes`). `settings
 
 A complete example is sample 21 (`panel_footnotes`).
 
+#### Panel Descriptions
+
+Since 1.19.0 a panel's description can be heard. `Panel.accessibility.alt` (a LocalizedString, in the format since 1.0) says what a sighted reader sees first, in one to three sentences, without the balloon text — balloons are read on their own. Players use it as the panel's accessible name (`aria-label` / image `alt`), falling back to the alt text of the panel's main image.
+
+`accessibility.audioAssetId` names an audio catalog item of role `description` that reads `alt` aloud, usually with one source per locale. With the reader's **Describe panels** toggle on:
+
+- entering a panel plays its description first; the panel's clock — balloon `showAtMs`, voices, sound effects, the autoplay duration — starts when it ends;
+- other audio (music, ambience) keeps playing, lowered under the description;
+- leaving the panel stops it; in page and canvas views the current panel's description plays when the panel becomes current.
+
+The toggle is independent of Voices: descriptions can play with voices off. `settings.ui.descriptionsDefault` (default `false`) is its initial state, an audio-described edition sets it to `true`; `ui.controls.showDescriptionsToggle` (default `false`) shows it, and a manifest sets it when panels have spoken descriptions.
+
+```json
+"p-street": {
+  "accessibility": {
+    "alt": { "en-US": "A rainy street at night. Mo stands under a broken lamp, holding a letter." },
+    "audioAssetId": "voice-panel:p-street"
+  }
+}
+```
+
+A complete example is sample 24 (`panel_descriptions`).
+
 #### Panel Animations
 
 `Panel.animations` animates a panel while it is shown: a camera move between two viewport rects, layer keyframes, or both, on one timeline (`durationMs`, optional `loop`). Keyframes with the same `layerId` and `property` form a track; values are interpolated between neighbouring keyframes with the easing of the earlier one, and hold before the first and after the last keyframe.
@@ -672,7 +695,18 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.18.0 (Current)
+### 1.19.0 (Current)
+
+Additive, backward-compatible with 1.18.0 — existing manifests remain valid unchanged.
+
+- **Spoken panel descriptions** — **`AccessibilityHints.audioAssetId`**: the spoken version of `Panel.accessibility.alt`, an audio catalog item that reads the description aloud (usually one source per locale). See [Panel Descriptions](#panel-descriptions).
+- **Audio role `description`** in every audio role list: catalog audio items, `Panel.audio` and timeline tracks.
+- **`settings.ui.descriptionsDefault`** (default `false`) and **`ui.controls.showDescriptionsToggle`** (default `false`) — the reader's Describe-panels toggle, separate from Voices.
+- **`Panel.accessibility`** is now described: `alt` is the panel's accessible name, used as its `aria-label` / image `alt`, with the alt text of the panel's main image as fallback.
+
+Players before 1.19 ignore the new fields; their readers get no spoken descriptions, and screen readers still read `alt` where the player used it.
+
+### 1.18.0
 
 Additive, backward-compatible with 1.17.0 — existing manifests remain valid unchanged.
 
@@ -1046,4 +1080,4 @@ This schema does not dictate licensing for:
 ---
 
 **PanelWave Schema** - Open format for dynamic graphic novels  
-Version 1.18.0 | [panelwave.org](https://panelwave.org) | Made for creators
+Version 1.19.0 | [panelwave.org](https://panelwave.org) | Made for creators

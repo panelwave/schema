@@ -423,6 +423,14 @@ Letters are laid out one by one, which is what makes `arc`, `wave`, `grow` and `
 
 **Where a sound comes from:** any catalog item may carry `attribution` (`title`, `author`, `source`, `license`, `licenseUrl`, `changes`, `required`). When `required` is `true` (for example a CC BY sound), a consumer that plays or distributes the asset must make the credit reachable for its audience.
 
+**Whose voice it is:** since 1.19.0, `meta.voice_credits` lists the voices from a voice library that the work's audio uses, once per voice: `name` (required), `owner` (who shared it, as the library names them), `url` (the owner's public page), `library` (e.g. "ElevenLabs Voice Library") and `locales` (the languages whose audio uses it; absent = all). Players list them with the sound credits.
+
+```json
+"voice_credits": [
+  { "name": "Anna", "owner": "@example (YouTube)", "url": "https://www.youtube.com/@example", "library": "ElevenLabs Voice Library", "locales": ["de-DE"] }
+]
+```
+
 #### Footnotes and Sources
 
 Since 1.17.0 a panel can carry **footnotes**: notes and source references that readers open with a click or tap on a small numbered mark. `Panel.footnotes` (at most 20) holds them in order; each has an `id` (unique in the panel) and one of three shapes:
@@ -703,6 +711,7 @@ Additive, backward-compatible with 1.18.0 — existing manifests remain valid un
 - **Audio role `description`** in every audio role list: catalog audio items, `Panel.audio` and timeline tracks.
 - **`settings.ui.descriptionsDefault`** (default `false`) and **`ui.controls.showDescriptionsToggle`** (default `false`) — the reader's Describe-panels toggle, separate from Voices.
 - **`Panel.accessibility`** is now described: `alt` is the panel's accessible name, used as its `aria-label` / image `alt`, with the alt text of the panel's main image as fallback.
+- **`meta.voice_credits`** — voices from a voice library that the work's audio uses, each with its owner (`name`, `owner`, `url`, `library`, `locales`). Players list them with the sound credits.
 - **`tracking.eventWhitelist`** gains `descriptions_toggle`, and the two toggle events players already sent without a whitelist entry: `voices_toggle` (1.12) and `footnotes_toggle` (1.17).
 
 Players before 1.19 ignore the new fields; their readers get no spoken descriptions, and screen readers still read `alt` where the player used it.

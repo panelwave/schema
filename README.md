@@ -703,6 +703,7 @@ Additive, backward-compatible with 1.18.0 — existing manifests remain valid un
 - **Audio role `description`** in every audio role list: catalog audio items, `Panel.audio` and timeline tracks.
 - **`settings.ui.descriptionsDefault`** (default `false`) and **`ui.controls.showDescriptionsToggle`** (default `false`) — the reader's Describe-panels toggle, separate from Voices.
 - **`Panel.accessibility`** is now described: `alt` is the panel's accessible name, used as its `aria-label` / image `alt`, with the alt text of the panel's main image as fallback.
+- **`tracking.eventWhitelist`** gains `descriptions_toggle`, and the two toggle events players already sent without a whitelist entry: `voices_toggle` (1.12) and `footnotes_toggle` (1.17).
 
 Players before 1.19 ignore the new fields; their readers get no spoken descriptions, and screen readers still read `alt` where the player used it.
 

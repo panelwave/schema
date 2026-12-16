@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.19.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.20.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.19.0
+### Current Version: 1.20.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.19.0",
+    "version": "1.20.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -496,6 +496,46 @@ The toggle is independent of Voices: descriptions can play with voices off. `set
 
 A complete example is sample 24 (`panel_descriptions`).
 
+#### Vertical Scroll View
+
+Since 1.20.0 a work can offer **vertical scroll view** on phones and tablets: the panels on the reader's path, full width, one below the other, read by scrolling. It is switched on per output format in `settings.outputPresets`, like `canvasView`:
+
+- **`FormatPreset.scrollView`** (default `false`) offers it on screens whose **home format** is that format: `mobile-portrait` on phones, `tablet-portrait` on tablets. The home format follows the device, not its orientation, and not the page sequence that page view shows. Other formats ignore the flag in 1.20.
+- **`FormatPreset.scrollGap`** (0–0.5, default `0.05`) is the gap between panels as a share of the strip width; **`PanelFormatView.scrollGapBefore`** (0–2) overrides it above one panel, for pacing. Players read the home format's entry, else `mobile-portrait`'s.
+- **`FormatPreset.startView`** (`ask` | `page` | `scroll`, default `ask`) is the view a new reader starts in. `ask` lets the player ask. A reader's own remembered choice, and a host or link that names a view, win over it.
+
+Player rules:
+
+- **Strip:** one column, the screen width up to 800 CSS px, centred beyond that.
+- **Size:** a panel fills the strip width. A panel with a `minimalFocusRect` for the home format (else for `mobile-portrait`) is enlarged until that rect fills the width — at most 3× — and cut at the sides only, never at the top or bottom. Balloons and footnote marks are kept inside the visible part, as in a framed page placement (1.13). Without a rect the whole panel is shown.
+- **Order:** the reader's path through the graph, across chapters. A decision ends the strip with a choice; the chosen branch follows below it. A locked or age-gated panel ends the strip with the lock or the age question.
+- **Left out:** edge and page transitions (scrolling is the transition). Animations, timed balloons and panel sound start when a panel becomes the current one.
+- **Events:** `view_change` (`{ from, to, source }`) when the reader switches views.
+
+```json
+"settings": {
+  "outputPresets": {
+    "mobile-portrait": { "scrollView": true, "scrollGap": 0.05, "startView": "ask" },
+    "tablet-portrait": { "scrollView": true }
+  }
+}
+```
+
+`settings.ui.scrollingDefault` is an older field without defined meaning and is unrelated to scroll view.
+
+A complete example is sample 25 (`scroll_view`).
+
+#### Balloon Size (Low Vision)
+
+Since 1.20.0 readers on tablets and larger can make the speech balloons bigger in **panel view**: *Large* keeps lettering at least 18 CSS px on screen, *Extra large* at least 26 px. A balloon below the minimum grows (body and tail) about its tail tip, stays inside the visible panel and re-wraps when it gets too wide; balloons already big enough stay. Phones (short side under 600 CSS px), page, scroll and canvas view and print keep normal balloons. The reader's choice is stored with the player's preferences and keeps applying on every panel and visit.
+
+- **`settings.ui.balloonSizeDefault`** (`normal` | `large` | `extra-large`, default `normal`): the size a reader starts with who has not picked one.
+- **`settings.ui.showBalloonSizeToggle`** (default `true`): `false` hides the switch; the work's default then applies and a reader's stored choice is not used in this work.
+
+```json
+"settings": { "ui": { "balloonSizeDefault": "large", "showBalloonSizeToggle": true } }
+```
+
 #### Panel Animations
 
 `Panel.animations` animates a panel while it is shown: a camera move between two viewport rects, layer keyframes, or both, on one timeline (`durationMs`, optional `loop`). Keyframes with the same `layerId` and `property` form a track; values are interpolated between neighbouring keyframes with the easing of the earlier one, and hold before the first and after the last keyframe.
@@ -703,7 +743,17 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.19.0 (Current)
+### 1.20.0 (Current)
+
+Additive, backward-compatible with 1.19.0 — existing manifests remain valid unchanged.
+
+- **Vertical scroll view** — **`FormatPreset.scrollView`**, **`scrollGap`** and **`startView`**, and **`PanelFormatView.scrollGapBefore`**: a webcomic reading view on phones and tablets, the panels full width one below the other. See [Vertical Scroll View](#vertical-scroll-view).
+- **`tracking.eventWhitelist`** gains `view_change`.
+- **Balloon size for low-vision readers** — **`settings.ui.balloonSizeDefault`** and **`settings.ui.showBalloonSizeToggle`**: larger balloons in panel view on tablets and larger. See [Balloon Size (Low Vision)](#balloon-size-low-vision).
+
+Players before 1.20 ignore the new fields; their readers keep page and panel view and normal balloons.
+
+### 1.19.0
 
 Additive, backward-compatible with 1.18.0 — existing manifests remain valid unchanged.
 
@@ -1090,4 +1140,4 @@ This schema does not dictate licensing for:
 ---
 
 **PanelWave Schema** - Open format for dynamic graphic novels  
-Version 1.19.0 | [panelwave.org](https://panelwave.org) | Made for creators
+Version 1.20.0 | [panelwave.org](https://panelwave.org) | Made for creators

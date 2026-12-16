@@ -525,6 +525,17 @@ Player rules:
 
 A complete example is sample 25 (`scroll_view`).
 
+#### Balloon Size (Low Vision)
+
+Since 1.20.0 readers on tablets and larger can make the speech balloons bigger in **panel view**: *Large* keeps lettering at least 18 CSS px on screen, *Extra large* at least 26 px. A balloon below the minimum grows (body and tail) about its tail tip, stays inside the visible panel and re-wraps when it gets too wide; balloons already big enough stay. Phones (short side under 600 CSS px), page, scroll and canvas view and print keep normal balloons. The reader's choice is stored with the player's preferences and keeps applying on every panel and visit.
+
+- **`settings.ui.balloonSizeDefault`** (`normal` | `large` | `extra-large`, default `normal`): the size a reader starts with who has not picked one.
+- **`settings.ui.showBalloonSizeToggle`** (default `true`): `false` hides the switch; the work's default then applies and a reader's stored choice is not used in this work.
+
+```json
+"settings": { "ui": { "balloonSizeDefault": "large", "showBalloonSizeToggle": true } }
+```
+
 #### Panel Animations
 
 `Panel.animations` animates a panel while it is shown: a camera move between two viewport rects, layer keyframes, or both, on one timeline (`durationMs`, optional `loop`). Keyframes with the same `layerId` and `property` form a track; values are interpolated between neighbouring keyframes with the easing of the earlier one, and hold before the first and after the last keyframe.
@@ -738,8 +749,9 @@ Additive, backward-compatible with 1.19.0 — existing manifests remain valid un
 
 - **Vertical scroll view** — **`FormatPreset.scrollView`**, **`scrollGap`** and **`startView`**, and **`PanelFormatView.scrollGapBefore`**: a webcomic reading view on phones and tablets, the panels full width one below the other. See [Vertical Scroll View](#vertical-scroll-view).
 - **`tracking.eventWhitelist`** gains `view_change`.
+- **Balloon size for low-vision readers** — **`settings.ui.balloonSizeDefault`** and **`settings.ui.showBalloonSizeToggle`**: larger balloons in panel view on tablets and larger. See [Balloon Size (Low Vision)](#balloon-size-low-vision).
 
-Players before 1.20 ignore the new fields; their readers keep page and panel view.
+Players before 1.20 ignore the new fields; their readers keep page and panel view and normal balloons.
 
 ### 1.19.0
 

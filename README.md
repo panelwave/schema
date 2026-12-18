@@ -495,7 +495,7 @@ Since 1.22.0 a panel can be made of type: a chapter heading, a part divider, a q
 "typography": {
   "display_style": {
     "headingFont": "'Anton', 'Arial Narrow', sans-serif",
-    "textFont": "'Libre Baskerville', Georgia, serif",
+    "textFont": "'Crimson Text', Georgia, serif",
     "ink": "#111111", "ground": "#F6F1E7", "accent": "#C8102E"
   },
   "displayStyles": {
@@ -510,7 +510,7 @@ The **unit** is the font size of a role with `size` 1; lengths in **em** are mul
 
 | Group | Fields of `DisplayStyle` |
 |---|---|
-| Faces and colours | `headingFont` (default `'Anton', 'Arial Narrow', sans-serif`), `textFont` (default `'Libre Baskerville', Georgia, serif`), `ink` (`#111111`), `ground` (`#FFFFFF`), `accent` (`#C8102E`) |
+| Faces and colours | `headingFont` (default `'Anton', 'Arial Narrow', sans-serif`), `textFont` (default `'Crimson Text', Georgia, serif`), `ink` (`#111111`), `ground` (`#FFFFFF`), `accent` (`#C8102E`) |
 | Ground | `ground2` + `groundAngle` (gradient), `groundAssetId` (an image, cover-fitted), `groundFocusX`, `groundFocusY`, `groundDim` (ground colour over the image), `groundOpacity` (0 = none) |
 | Layout | `align` (`start` \| `center` \| `end`), `valign` (`top` \| `middle` \| `bottom`), `padding` (share), `gap` (em), `order` (roles top to bottom), `maxUnit` (largest unit, share) |
 | Ornaments | `rule` (a line after a role) + `ruleWidth`, `ruleWeight`; `frameWeight`, `frameInset`; `quoteMarks` (`none` \| `inline` \| `hang` \| `big`, in the marks of the language); `numberPlace` (`flow` \| `behind`) + `numberOpacity` |

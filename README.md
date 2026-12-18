@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.20.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.21.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.20.0
+### Current Version: 1.21.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.20.0",
+    "version": "1.21.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -312,6 +312,34 @@ Panels support layers, speech bubbles, hotspots, and media:
   }
 }
 ```
+
+#### Bold and Italic in Balloon Text
+
+Balloon text (`SpeechBubble.text`) is plain text, lettered as typed and never parsed as HTML. Since 1.21.0 two marks emphasize words:
+
+| Mark | Lettered |
+|---|---|
+| `**word**` | in the **bold** cut of the balloon font |
+| `*word*` | in its *italic* cut — no change when the balloon font is italic already |
+| `***word***` | bold and italic |
+| `\*` | a literal asterisk (`\\` a literal backslash) |
+
+- An opening mark is followed by a non-space, a closing mark is preceded by one. A mark without a partner letters as an asterisk.
+- Asterisks inside a word (`f*ck`, `5*3`) or between two symbols (`#@*!`) are never marks, so censoring and grawlixes letter as typed. A pair therefore sits at word edges: `**Wow**!` and `(*sigh*)` work, emphasis inside a word does not.
+- Marks nest (`**very *very* important**`) and may span manual line breaks. Nothing else is markup: no underscores, no HTML.
+- Every language carries its own marks (the stressed word differs between languages).
+
+Players pick the faces from the balloon's `fontFamily`: a family with its own bold or italic cut uses it (PanelWave's built-in Ames Pro letters bold in *Ames Bold Italic*), any other family gets `font-weight: bold` / `font-style: italic`. A family whose name contains *Italic* or *Oblique* is not slanted further; one whose name contains *Bold*, *Black* or *Heavy* is not emboldened further. Players load those faces before they measure the balloon, so a balloon grows for its wider bold letters.
+
+Voices and other plain-text uses (speech synthesis, scripts, search) read the words without the marks.
+
+```json
+"speechBubbles": [
+  { "id": "sb-1", "characterId": "mira", "text": { "en-US": "Still living on **air** and *ink*?", "de-DE": "Lebst du noch von **Luft** und *Tusche*?" }, "shape": { "x": 0.1, "y": 0.08, "w": 0.34, "h": 0.2 } }
+]
+```
+
+Players before 1.21 letter the marks as asterisks. A complete example is sample 26 (`balloon_emphasis`).
 
 #### Timed Speech Balloons
 
@@ -743,7 +771,15 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.20.0 (Current)
+### 1.21.0 (Current)
+
+Additive, backward-compatible with 1.20.0 — existing manifests remain valid unchanged.
+
+- **Bold and italic in balloon text** — `**bold**` and `*italic*` marks in **`SpeechBubble.text`**, lettered in the bold / italic cut of the balloon font. See [Bold and Italic in Balloon Text](#bold-and-italic-in-balloon-text).
+
+Players before 1.21 letter the marks as asterisks. A text that used asterisks around a word before (`*sigh*`) now letters it in italic, without the asterisks; write `\*sigh\*` to keep them.
+
+### 1.20.0
 
 Additive, backward-compatible with 1.19.0 — existing manifests remain valid unchanged.
 
@@ -1140,4 +1176,4 @@ This schema does not dictate licensing for:
 ---
 
 **PanelWave Schema** - Open format for dynamic graphic novels  
-Version 1.20.0 | [panelwave.org](https://panelwave.org) | Made for creators
+Version 1.21.0 | [panelwave.org](https://panelwave.org) | Made for creators

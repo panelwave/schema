@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.21.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.22.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.21.0
+### Current Version: 1.22.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.21.0",
+    "version": "1.22.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -459,6 +459,66 @@ Letters are laid out one by one, which is what makes `arc`, `wave`, `grow` and `
 ]
 ```
 
+#### Text Panels and Text Blocks
+
+Since 1.22.0 a panel can be made of type: a chapter heading, a part divider, a quote, an intertitle (*Three years later*), a dedication, *The End*. The words are a layer of `kind: "displayText"` — a **text block** — and stay text all the way to the reader: set again for every box and every language, translated like the rest of the work, read by screen readers as a heading or a quotation.
+
+```json
+{
+  "kind": "displayText",
+  "id": "text-ch3",
+  "z": 0,
+  "purpose": "chapter",
+  "styleRef": "chapter",
+  "texts": {
+    "kicker":   { "en-US": "Chapter {chapter.number}", "de-DE": "Kapitel {chapter.number}" },
+    "title":    { "en-US": "{chapter.title}" },
+    "subtitle": { "en-US": "Munich, winter 1987", "de-DE": "München, Winter 1987" }
+  },
+  "style": { "accent": "#C8102E" },
+  "stripHeight": 1.2,
+  "audioAssetId": "voice-text-ch3"
+}
+```
+
+- **Text by role.** `texts` holds up to six roles, each a `LocalizedString`: `kicker` (the small line above), `title`, `subtitle`, `body` (the quote, the dedication), `attribution` (who said it) and `number` (a numeral as a graphic element). A design decides which roles it shows, where and how. Every role accepts the marks of balloon text (`**bold**`, `*italic*`). A role with no text in the language shown falls back along the locale chain; a role still empty is left out.
+- **The box is the size.** There is no font size. The consumer finds the largest type for which the stack of roles fits the box, breaks the lines for that box and that language (headings in even lines, running text without a lone last word) and never clips.
+- **A text panel** is a panel without an image or video layer whose text block has no box (`x`, `y`, `width`, `height` absent). It has no aspect of its own: panel view gives it the viewport, page view and print the placement's frame, vertical scroll view the strip width × `stripHeight`, canvas view the placement's world rectangle. The text block is set for exactly that box and paints its ground over all of it; the panel's other layers use a reference space 1024 units tall and as wide as that box's aspect. A text block **with** a box — a title lettered over a splash image — is set once for its box and scales with the panel.
+- **`purpose`** says what the block is: `chapter`, `part`, `quote`, `intertitle`, `dedication`, `end`, `credits`, `note`. It drives the accessible markup (a heading, a quotation with its source, paragraphs). A text panel of purpose `chapter` that starts its chapter is the chapter's heading: a consumer that draws chapter dividers of its own (as a scroll view does) leaves its divider out there.
+- **Placeholders**, resolved by the consumer per language before layout: `{chapter.number}` (the chapter's position among the numbered chapters, from 1), `{chapter.number:roman}` (III), `{chapter.number:00}` (03), `{chapter.title}`, `{work.title}`. `\{` is a literal brace; an unknown placeholder is shown as typed. **`Chapter.numbered: false`** leaves a prologue or an interlude out of the count; there `{chapter.number}` is empty.
+- **Voice.** `audioAssetId` is the block read aloud, one audio variant per language. With the reader's Voices toggle on it plays as the first voice line of its panel; on a text panel without a spoken description it is also what the Describe-panels toggle plays, never twice for one visit.
+- **Motion and print.** A design may let the text appear quietly (`enter`: `fade`, `rise`, `lines`). Not for readers who prefer reduced motion, never in print or other static output.
+
+**The text panel sheet** keeps a work's text blocks consistent. `settings.typography.display_style` is the base all of them share — usually two typefaces and three colours; `settings.typography.displayStyles` holds named designs, each a diff over the base. The built-in names are the eight purposes; a work may add its own. Cascade: format default → `display_style` → `displayStyles[styleRef]` → the layer's `style`; `roles` merge per role.
+
+```json
+"typography": {
+  "display_style": {
+    "headingFont": "'Anton', 'Arial Narrow', sans-serif",
+    "textFont": "'Libre Baskerville', Georgia, serif",
+    "ink": "#111111", "ground": "#F6F1E7", "accent": "#C8102E"
+  },
+  "displayStyles": {
+    "chapter": { "align": "start", "valign": "bottom", "rule": "title", "roles": { "title": { "case": "upper", "wrap": "fit" } } },
+    "quote": { "quoteMarks": "big", "roles": { "body": { "size": 1 }, "attribution": { "size": 0.5 } } },
+    "intertitle": { "ground": "#111111", "ink": "#F6F1E7", "roles": { "title": { "size": 0.6 } } }
+  }
+}
+```
+
+The **unit** is the font size of a role with `size` 1; lengths in **em** are multiples of it, shares are of the box's short side.
+
+| Group | Fields of `DisplayStyle` |
+|---|---|
+| Faces and colours | `headingFont` (default `'Anton', 'Arial Narrow', sans-serif`), `textFont` (default `'Libre Baskerville', Georgia, serif`), `ink` (`#111111`), `ground` (`#FFFFFF`), `accent` (`#C8102E`) |
+| Ground | `ground2` + `groundAngle` (gradient), `groundAssetId` (an image, cover-fitted), `groundFocusX`, `groundFocusY`, `groundDim` (ground colour over the image), `groundOpacity` (0 = none) |
+| Layout | `align` (`start` \| `center` \| `end`), `valign` (`top` \| `middle` \| `bottom`), `padding` (share), `gap` (em), `order` (roles top to bottom), `maxUnit` (largest unit, share) |
+| Ornaments | `rule` (a line after a role) + `ruleWidth`, `ruleWeight`; `frameWeight`, `frameInset`; `quoteMarks` (`none` \| `inline` \| `hang` \| `big`, in the marks of the language); `numberPlace` (`flow` \| `behind`) + `numberOpacity` |
+| Entrance | `enter` (`none` \| `fade` \| `rise` \| `lines`), `enterMs` |
+| Roles | `roles.<role>` (`DisplayRoleStyle`): `font` (`heading` \| `text` \| a family list), `size` (× unit), `case`, `letterSpacing`, `lineHeight`, `color` (`ink` \| `accent` \| `ground` \| a colour), `opacity`, `wrap` (`balance` \| `pretty` \| `fit`), `measure`, `maxLines`, `align`, `strokeColor`, `strokeWidth`, `shadowColor`, `shadowX`, `shadowY`, `shadowBlur` |
+
+Players before 1.22 skip `displayText` layers (the rule for unknown layer kinds): a text panel is an empty panel there. A complete example is sample 27 (`text_panels`).
+
 #### Footnotes and Sources
 
 Since 1.17.0 a panel can carry **footnotes**: notes and source references that readers open with a click or tap on a small numbered mark. `Panel.footnotes` (at most 20) holds them in order; each has an `id` (unique in the panel) and one of three shapes:
@@ -771,7 +831,18 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.21.0 (Current)
+### 1.22.0 (Current)
+
+Additive, backward-compatible with 1.21.0 — existing manifests remain valid unchanged.
+
+- **Text panels** — a new layer kind **`displayText`** (`$defs/DisplayTextLayer`): words set as strong typography, given by role in required `texts` (`kicker`, `title`, `subtitle`, `body`, `attribution`, `number`); `purpose`, `styleRef`, `style`, `stripHeight`, `audioAssetId`. Fitted to its box, re-set for every box and language; a panel without artwork whose text block has no box takes the box of the view. Placeholders `{chapter.number}`, `{chapter.title}`, `{work.title}`. See [Text Panels and Text Blocks](#text-panels-and-text-blocks).
+- **The text panel sheet** — `settings.typography.display_style` (the work's base) and `settings.typography.displayStyles` (named designs), of the new **`$defs/DisplayStyle`** / `DisplayStyleOverride` / `DisplayRoleStyle` / `DisplayRole`.
+- **`Chapter.numbered`** (default `true`) — `false` leaves a prologue, an epilogue or an interlude out of the chapter numbering.
+- **`LayerCommon.x`** now states the reference space of a text panel.
+
+Players before 1.22 skip `displayText` layers, so a text panel is an empty panel there.
+
+### 1.21.0
 
 Additive, backward-compatible with 1.20.0 — existing manifests remain valid unchanged.
 
@@ -1176,4 +1247,4 @@ This schema does not dictate licensing for:
 ---
 
 **PanelWave Schema** - Open format for dynamic graphic novels  
-Version 1.21.0 | [panelwave.org](https://panelwave.org) | Made for creators
+Version 1.22.0 | [panelwave.org](https://panelwave.org) | Made for creators

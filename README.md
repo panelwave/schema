@@ -517,6 +517,8 @@ The **unit** is the font size of a role with `size` 1; lengths in **em** are mul
 | Entrance | `enter` (`none` \| `fade` \| `rise` \| `lines`), `enterMs` |
 | Roles | `roles.<role>` (`DisplayRoleStyle`): `font` (`heading` \| `text` \| a family list), `size` (× unit), `case`, `letterSpacing`, `lineHeight`, `color` (`ink` \| `accent` \| `ground` \| a colour), `opacity`, `wrap` (`balance` \| `pretty` \| `fit`), `measure`, `maxLines`, `align`, `strokeColor`, `strokeWidth`, `shadowColor`, `shadowX`, `shadowY`, `shadowBlur` |
 
+A text block **with a box** (`x`, `y`, `width`, `height`: words on artwork) has no ground unless the base style, the design or its own `style` names `groundOpacity`, and its box is the size limit: the design's `maxUnit` does not apply there, only the block's own.
+
 Players before 1.22 skip `displayText` layers (the rule for unknown layer kinds): a text panel is an empty panel there. A complete example is sample 27 (`text_panels`).
 
 #### Footnotes and Sources

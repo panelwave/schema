@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.22.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.23.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.22.0
+### Current Version: 1.23.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.22.0",
+    "version": "1.23.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -521,6 +521,39 @@ A text block **with a box** (`x`, `y`, `width`, `height`: words on artwork) has 
 
 Players before 1.22 skip `displayText` layers (the rule for unknown layer kinds): a text panel is an empty panel there. A complete example is sample 27 (`text_panels`).
 
+#### Reading Arrows
+
+Some page layouts do not tell the reader where to go next: two stacked panels beside a tall one, staggered or overlapping panels. Since 1.23.0 a page can carry arrows that lead from a panel to the next one:
+
+```json
+{
+  "settings": {
+    "typography": {
+      "reading_arrow_style": { "shape": "arrow", "line": "hand-drawn", "size": 3.5, "color": "#ffffff", "outlineColor": "#000000", "outlineWidth": 2 }
+    }
+  },
+  "chapters": [{
+    "pages": [{
+      "id": "ch1-pg-A4",
+      "layout": { "format": "a4-portrait", "placements": [] },
+      "readingOrder": ["p1", "p2", "p3", "p4"],
+      "readingArrows": [
+        { "from": "p1" },
+        { "from": "p2", "offset": [0.02, -0.01], "angle": -45, "scale": 1.25 }
+      ]
+    }]
+  }]
+}
+```
+
+- **The target is not stored.** An arrow leads to the panel that follows `from` in the page's `readingOrder` (the placements' order when the page has none). It can never contradict the order, and it follows when the order changes. An entry whose panel is not placed on the page, or that has no following panel, is ignored; of two entries with the same `from` the first counts.
+- **The place is computed** from the two frames: in the gap between panels that stand side by side or one above the other, on the line between their centres otherwise, and always inside the bounding box of the page's frames. `offset` moves the arrow from there (fractions of the page size), `angle` turns it (degrees clockwise from "to the right"), `scale` resizes it.
+- **One look per work**, `settings.typography.reading_arrow_style`: `shape` (`arrow`, `chevron`, `triangle`), `line` (`clean`, `hand-drawn`), `size` (percent of the page's shorter side), `color`, `outlineColor`, `outlineWidth` (px of the page's format frame).
+- **Only where a whole page is shown:** page view and print. Not in panel view, vertical scroll view or canvas view.
+- **On a branching page** an arrow never shows a path the reader has not chosen: it skips the panels the reader decided against, and it is not drawn while the next panel is still hidden behind an open choice.
+
+Players before 1.23 ignore reading arrows. A complete example is sample 28 (`reading_arrows`).
+
 #### Footnotes and Sources
 
 Since 1.17.0 a panel can carry **footnotes**: notes and source references that readers open with a click or tap on a small numbered mark. `Panel.footnotes` (at most 20) holds them in order; each has an `id` (unique in the panel) and one of three shapes:
@@ -833,7 +866,16 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.22.0 (Current)
+### 1.23.0 (Current)
+
+Additive, backward-compatible with 1.22.0 — existing manifests remain valid unchanged.
+
+- **Reading arrows** — **`Page.readingArrows`** (`$defs/ReadingArrow`: `from`, `offset`, `angle`, `scale`): arrows on a page that lead from a panel to the next one in its reading order, drawn in page view and print. See [Reading Arrows](#reading-arrows).
+- **`settings.typography.reading_arrow_style`** (`$defs/ReadingArrowStyle`: `shape`, `line`, `size`, `color`, `outlineColor`, `outlineWidth`) — one look for all arrows of the work.
+
+Players before 1.23 ignore both.
+
+### 1.22.0
 
 Additive, backward-compatible with 1.21.0 — existing manifests remain valid unchanged.
 
@@ -1249,4 +1291,4 @@ This schema does not dictate licensing for:
 ---
 
 **PanelWave Schema** - Open format for dynamic graphic novels  
-Version 1.22.0 | [panelwave.org](https://panelwave.org) | Made for creators
+Version 1.23.0 | [panelwave.org](https://panelwave.org) | Made for creators

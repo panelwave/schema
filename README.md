@@ -2,7 +2,7 @@
 
 **Official JSON Schema definitions for the PanelWave dynamic graphic novel format.**
 
-[![Schema Version](https://img.shields.io/badge/schema-1.23.0-blue.svg)](./1.0/panelwave.schema.json)
+[![Schema Version](https://img.shields.io/badge/schema-1.24.0-blue.svg)](./1.0/panelwave.schema.json)
 [![JSON Schema](https://img.shields.io/badge/json--schema-2020--12-green.svg)](https://json-schema.org/draft/2020-12/schema)
 [![License](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
@@ -26,7 +26,7 @@ PanelWave enables creators to build modern graphic novels with:
 
 ## Schema Files
 
-### Current Version: 1.23.0
+### Current Version: 1.24.0
 
 - **Location**: [`1.0/panelwave.schema.json`](./1.0/panelwave.schema.json) (minor versions are additive and ship in-place within the `1.0/` major-version folder; see [Schema Evolution](#schema-evolution))
 - **Schema ID**: `https://panelwave.org/schema/1.0/panelwave.schema.json`
@@ -41,7 +41,7 @@ A PanelWave manifest requires three top-level sections:
 ```json
 {
   "panelwave": {
-    "version": "1.23.0",
+    "version": "1.24.0",
     "schema": "https://panelwave.org/schema/1.0/panelwave.schema.json"
   },
   "meta": {
@@ -129,6 +129,7 @@ panelwave validate ./my-comic/panelwave.json --schema 1.0.0
 | `ui` | Object |  | Branding and UI customization |
 | `distribution` | Object |  | Where the work lives and how channels may present it: canonical address, the author's terms, checkout, editions (since 1.15) |
 | `sources` | Array |  | The work's source list, cited from panel footnotes (since 1.17) |
+| `closing` | Object |  | A page from the creator after the last panel: thank-you, support call, share, newsletter, feedback, links (since 1.24) |
 
 ### Key Definitions
 
@@ -825,6 +826,44 @@ Absolute URLs (including `data:` and `blob:`) are used as-is. A directory holdin
 }
 ```
 
+#### Closing Page
+
+Since 1.24.0 a work can end with a page from its creator. After the last panel the reader sees a thank-you, a call to support the work, share buttons, a newsletter invitation, a way to send feedback, links, and an invitation to build a work with PanelWave:
+
+```json
+{
+  "closing": {
+    "headline": { "en-US": "Did you enjoy it?" },
+    "body": { "en-US": "This work is free. If it is worth something to you, support it with an amount of your choice." },
+    "support": {
+      "mode": "link",
+      "url": "https://buy.stripe.com/…",
+      "currency": "EUR",
+      "tiers": [
+        { "from": 0, "title": { "en-US": "Any amount" }, "perks": [{ "text": { "en-US": "Lasting access to the work" } }] },
+        { "from": 6, "title": { "en-US": "From €6" }, "perks": [
+          { "text": { "en-US": "The edition with sound" }, "state": "in_production", "expected": { "en-US": "Spring 2027" } }
+        ] }
+      ]
+    },
+    "share": { "text": { "en-US": "A short comic. Read it free:" } },
+    "newsletter": { "mode": "link", "url": "https://example.org/newsletter" },
+    "feedback": { "mode": "link", "url": "mailto:feedback@example.org" },
+    "links": [{ "label": { "en-US": "My website" }, "url": "https://example.org" }],
+    "madeWith": { "show": true }
+  }
+}
+```
+
+- **Not a panel.** The closing page has no graph node, no page, no page number and no place in progress. Players show it once, when the reader goes on from the last panel, in page view, panel view and the vertical scroll view; not in stage mode and not at the end of a chapter embed that ends before the work does.
+- **Sections in a fixed order:** message (`headline`, `body`) → `support` → `share` → `newsletter` → `feedback` → `links` → `madeWith`. A section that is absent is off. `madeWith` (the invitation to build a work with PanelWave, linking to panelwave.org) shows unless `madeWith.show` is `false`. A work whose closing block is absent, empty or holds nothing but `madeWith` ends as before.
+- **Support:** in `link` mode the button opens the creator's own payment page (`support.url`, or a step's own `url`); the player never handles money. In `checkout` mode the reader picks an amount on the page and the player hands it to the host. Amounts are in major units of `currency`. Up to four `tiers`, ascending by `from` (0 = any amount); a supporter gets the perks of every step their amount reaches. A perk can be `in_production` with an `expected` date; `productId` (checkout mode) names an entry of `paywall.products`.
+- **Newsletter and feedback** are links (`mode: "link"`), or forms (`mode: "form"`) that the player shows only when its host handles them. A newsletter form needs `consent` and `privacyUrl`. Feedback goes to the work's team only.
+- **Texts** are plain text with line breaks — no HTML, no markdown. **Addresses** are `https` only (feedback also `mailto:`).
+- **Tracking:** `closing_view` (once per session) and `closing_action` (support, share, newsletter, feedback, link, made_with) join `tracking.eventWhitelist`.
+
+Print and ebook exports may append a static version of the page with a QR code to the work's public address. Players before 1.24 ignore `closing`. A complete example is sample 29 (`closing_page`).
+
 ## Schema Reference
 
 ### Common Types
@@ -866,7 +905,16 @@ Custom properties prefixed with `x-` are allowed on the manifest root, on panels
 
 ## Version History
 
-### 1.23.0 (Current)
+### 1.24.0 (Current)
+
+Additive, backward-compatible with 1.23.0 — existing manifests remain valid unchanged.
+
+- **Closing page** — top-level **`closing`** (`$defs/Closing` with `ClosingSupport`, `ClosingTier`, `ClosingPerk`, `ClosingShare`, `ClosingNewsletter`, `ClosingFeedback`, `ClosingLink`, `ClosingMadeWith`): a page from the creator after the last panel with a thank-you, a support call with steps and perks, share buttons, newsletter, feedback, links and the invitation to build a work with PanelWave. See [Closing Page](#closing-page).
+- **Tracking events** `closing_view` and `closing_action` in `tracking.eventWhitelist`.
+
+Players before 1.24 ignore both.
+
+### 1.23.0
 
 Additive, backward-compatible with 1.22.0 — existing manifests remain valid unchanged.
 
